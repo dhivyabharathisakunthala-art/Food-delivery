@@ -1,0 +1,8 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+print("Pandas:", pd.__version__)
+print("NumPy:", np.__version__)
+print("All Libraries Working Successfully!")

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurant Delivery Performance Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="dashboard-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-badge">RD</div>
+        <div>
+          <h1>DeliveryIQ</h1>
+          <p>Operations Analytics</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Dashboard sections">
+        <a href="#overview" class="nav-link active" data-section="overview">Overview & KPIs</a>
+        <a href="#city-section" class="nav-link" data-section="city-section">City Performance</a>
+        <a href="#weather-traffic-section" class="nav-link" data-section="weather-traffic-section">Weather & Traffic</a>
+        <a href="#fleet-orders-section" class="nav-link" data-section="fleet-orders-section">Vehicle & Orders</a>
+        <a href="#distribution-section" class="nav-link" data-section="distribution-section">Distribution & Data</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span id="api-status-text">Connecting to Flask API...</span>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
+          <div>
+            <h2>Restaurant Delivery Analytics Dashboard</h2>
+            <p class="subtitle">Real-time filtering over 45,593 cleaned historical delivery operations</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="reset-filters-btn" class="btn-secondary">Reset Filters</button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- Interactive Filters Bar -->
+        <section class="filter-panel card" aria-label="Interactive filters">
+          <div class="filter-grid">
+            <div class="filter-group">
+              <label for="filter-city">City Zone</label>
+              <select id="filter-city"><option value="all">All Zones</option></select>
+            </div>
+            <div class="filter-group">
+              <label for="filter-hub">City Hub</label>
+              <select id="filter-hub"><option value="all">All Hubs</option></select>
+            </div>
+            <div class="filter-group">
+              <label for="filter-weather">Weather</label>
+              <select id="filter-weather"><option value="all">All Weather</option></select>
+            </div>
+            <div class="filter-group">
+              <label for="filter-traffic">Traffic Density</label>
+              <select id="filter-traffic"><option value="all">All Traffic</option></select>
+            </div>
+            <div class="filter-group">
+              <label for="filter-vehicle">Vehicle Type</label>
+              <select id="filter-vehicle"><option value="all">All Vehicles</option></select>
+            </div>
+            <div class="filter-group">
+              <label for="filter-order">Order Type</label>
+              <select id="filter-order"><option value="all">All Orders</option></select>
+            </div>
+            <div class="filter-group">
+              <label for="filter-festival">Festival</label>
+              <select id="filter-festival"><option value="all">All Days</option></select>
+            </div>
+          </div>
+        </section>
+
+        <!-- KPI Cards -->
+        <section id="overview" class="kpi-grid">
+          <article class="kpi-card accent-blue">
+            <span class="kpi-label">Total Delivery Records</span>
+            <strong class="kpi-value" id="kpi-total">--</strong>
+            <span class="kpi-meta" id="kpi-share">Loading dataset...</span>
+          </article>
+          <article class="kpi-card accent-amber">
+            <span class="kpi-label">Average Delivery Time</span>
+            <strong class="kpi-value" id="kpi-avg-time">--</strong>
+            <span class="kpi-meta" id="kpi-median-time">Median: --</span>
+          </article>
+          <article class="kpi-card accent-teal">
+            <span class="kpi-label">Avg Delivery Person Rating</span>
+            <strong class="kpi-value" id="kpi-rating">--</strong>
+            <span class="kpi-meta" id="kpi-distance">Avg Distance: -- km</span>
+          </article>
+          <article class="kpi-card accent-emerald">
+            <span class="kpi-label">Fast SLA (&le; 20 min)</span>
+            <strong class="kpi-value" id="kpi-fast-sla">--</strong>
+            <span class="kpi-meta" id="kpi-slow-sla">Slow (&gt;30 min): --%</span>
+          </article>
+        </section>
+
+        <!-- City Performance Section -->
+        <section id="city-section" class="charts-grid two-col">
+          <article class="card chart-card">
+            <div class="card-header">
+              <h3>City Zone Delivery Performance</h3>
+              <span class="tag">Mean Time (min)</span>
+            </div>
+            <div class="chart-wrap"><canvas id="cityChart"></canvas></div>
+          </article>
+          <article class="card chart-card">
+            <div class="card-header">
+              <h3>Top City Hubs Comparison</h3>
+              <span class="tag">Mean Time (min)</span>
+            </div>
+            <div class="chart-wrap"><canvas id="cityHubChart"></canvas></div>
+          </article>
+        </section>
+
+        <!-- Weather & Traffic Section -->
+        <section id="weather-traffic-section" class="charts-grid two-col">
+          <article class="card chart-card">
+            <div class="card-header">
+              <h3>Weather Impact Analysis</h3>
+              <span class="tag">Mean Time (min)</span>
+            </div>
+            <div class="chart-wrap"><canvas id="weatherChart"></canvas></div>
+          </article>
+          <article class="card chart-card">
+            <div class="card-header">
+              <h3>Road Traffic Impact Analysis</h3>
+              <span class="tag">Time &amp; Order Count</span>
+            </div>
+            <div class="chart-wrap"><canvas id="trafficChart"></canvas></div>
+          </article>
+        </section>
+
+        <!-- Vehicle & Order Type Section -->
+        <section id="fleet-orders-section" class="charts-grid two-col">
+          <article class="card chart-card">
+            <div class="card-header">
+              <h3>Vehicle Type &amp; Condition Performance</h3>
+              <div class="toggle-group">
+                <button id="toggle-vehicle-type" class="toggle-btn active">By Type</button>
+                <button id="toggle-vehicle-cond" class="toggle-btn">By Condition</button>
+              </div>
+            </div>
+            <div class="chart-wrap"><canvas id="vehicleChart"></canvas></div>
+          </article>
+          <article class="card chart-card">
+            <div class="card-header">
+              <h3>Order Type &amp; Batching Analysis</h3>
+              <div class="toggle-group">
+                <button id="toggle-order-type" class="toggle-btn active">Order Type</button>
+                <button id="toggle-multi-deliv" class="toggle-btn">Multiple Deliveries</button>
+              </div>
+            </div>
+            <div class="chart-wrap"><canvas id="orderChart"></canvas></div>
+          </article>
+        </section>
+
+        <!-- Delivery Time Distribution & Sample Records -->
+        <section id="distribution-section" class="charts-grid single-col">
+          <article class="card chart-card">
+            <div class="card-header">
+              <h3>Delivery Time Distribution</h3>
+              <span class="tag">5-Minute Intervals</span>
+            </div>
+            <div class="chart-wrap tall"><canvas id="distributionChart"></canvas></div>
+          </article>
+
+          <article class="card table-card">
+            <div class="card-header">
+              <h3>Filtered Delivery Records Preview</h3>
+              <span class="tag">Top 12 Matching Orders</span>
+            </div>
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>City Zone</th>
+                    <th>Hub</th>
+                    <th>Weather</th>
+                    <th>Traffic</th>
+                    <th>Vehicle</th>
+                    <th>Order Type</th>
+                    <th>Rating</th>
+                    <th>Distance (km)</th>
+                    <th>Batched</th>
+                    <th>Time (min)</th>
+                  </tr>
+                </thead>
+                <tbody id="records-table-body">
+                  <tr><td colspan="11" class="empty-msg">Loading records...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
